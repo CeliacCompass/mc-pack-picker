@@ -1,12 +1,12 @@
 'use strict';
 /**
- * Minecraft-Formatierungscodes (§) in farbige Text-Segmente zerlegen.
+ * Split Minecraft formatting codes (§) into colored text segments.
  *
  *   parse("§bDewier §7[§e70k§7]")
  *   -> [{text:"Dewier ", color:"#55FFFF"}, {text:"[", color:"#AAAAAA"}, ...]
  *
- * Wie in Minecraft: nach "§" wird das nächste Zeichen IMMER verschluckt,
- * und ein Farbcode setzt fett/kursiv/... zurück.
+ * Like in Minecraft: the character after "§" is ALWAYS swallowed,
+ * and a color code resets bold/italic/...
  */
 
 const COLOR_CODES = {
@@ -44,7 +44,7 @@ function parse(text, baseColor = DEFAULT_COLOR) {
       else if (code === 'r') style = freshStyle(baseColor);
       else if (code in FORMAT_CODES) style = { ...style, [FORMAT_CODES[code]]: true };
     }
-    i++; // Code-Zeichen überspringen
+    i++; // skip the code character
   }
   flush();
   return segments;
@@ -52,7 +52,7 @@ function parse(text, baseColor = DEFAULT_COLOR) {
 
 const strip = (text) => parse(text).map((s) => s.text).join('');
 
-/** Entfernt führende Zeichen (z.B. "!" und Leerzeichen) über Segmentgrenzen hinweg. */
+/** Removes leading characters (e.g. "!" and spaces) across segment boundaries. */
 function lstripSegments(segments, chars = ' ') {
   const result = segments.map((s) => ({ ...s }));
   while (result.length) {

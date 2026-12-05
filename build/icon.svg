@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- MC Pack Picker: Grasblock als Würfel (Minecraft + Zufall) auf Glas-Kachel -->
+  <!-- MC Pack Picker: grass block as a die (Minecraft + randomness) on a glass tile -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#8b5cf6"/>
@@ -37,7 +37,7 @@
     <clipPath id="tile"><rect x="32" y="32" width="960" height="960" rx="230"/></clipPath>
   </defs>
 
-  <!-- Glas-Kachel -->
+  <!-- Glass tile -->
   <g clip-path="url(#tile)">
     <rect x="32" y="32" width="960" height="960" fill="url(#bg)"/>
     <rect x="32" y="32" width="960" height="960" fill="url(#glowPink)"/>
@@ -46,24 +46,24 @@
   </g>
   <rect x="34" y="34" width="956" height="956" rx="228" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="4"/>
 
-  <!-- Schatten -->
+  <!-- Shadow -->
   <ellipse cx="512" cy="860" rx="300" ry="62" fill="url(#shadow)"/>
 
-  <!-- Würfel / Grasblock (isometrisch), etwas vergrössert -->
+  <!-- Die / grass block (isometric), slightly enlarged -->
   <g transform="translate(512 525) scale(1.14) translate(-512 -525)">
   <g stroke-linejoin="round">
     <polygon points="282,393 512,526 512,791 282,658" fill="url(#left)"/>
     <polygon points="512,526 742,393 742,658 512,791" fill="url(#right)"/>
-    <!-- Gras-Kanten mit "Tropfen" -->
+    <!-- Grass edges with "drips" -->
     <polygon points="282,393 512,526 512,565.8 472.9,543.1 472.9,574.9 436.1,553.7 436.1,521.9 357.9,476.6 357.9,500.5 321.1,479.2 321.1,455.4 282,432.8" fill="#5fb535"/>
     <polygon points="512,526 742,393 742,432.8 702.9,455.4 702.9,479.2 666.1,500.5 666.1,476.6 587.9,521.9 587.9,553.7 551.1,574.9 551.1,543.1 512,565.8" fill="#4a9a2a"/>
     <polygon points="512,260 742,393 512,526 282,393" fill="url(#top)"/>
-    <!-- Glas-Kanten -->
+    <!-- Glass edges -->
     <polyline points="282,393 512,526 742,393" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="5"/>
     <line x1="512" y1="526" x2="512" y2="791" stroke="#fff" stroke-opacity="0.25" stroke-width="4"/>
     <polygon points="512,260 742,393 742,658 512,791 282,658 282,393" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="5"/>
   </g>
-  <!-- Augen oben: 5 -->
+  <!-- Pips on top: 5 -->
   <g fill="#fff">
     <ellipse cx="512" cy="327" rx="37" ry="21"/>
     <ellipse cx="627" cy="393" rx="37" ry="21"/>
@@ -71,12 +71,12 @@
     <ellipse cx="512" cy="459" rx="37" ry="21"/>
     <ellipse cx="512" cy="393" rx="37" ry="21"/>
   </g>
-  <!-- Augen links: 2 -->
+  <!-- Pips left: 2 -->
   <g fill="#f6e7d4" fill-opacity="0.95">
     <ellipse cx="351" cy="565" rx="32" ry="18.5" transform="rotate(49 351 565)"/>
     <ellipse cx="443" cy="698" rx="32" ry="18.5" transform="rotate(49 443 698)"/>
   </g>
-  <!-- Augen rechts: 3 -->
+  <!-- Pips right: 3 -->
   <g fill="#f6e7d4" fill-opacity="0.85">
     <ellipse cx="569.5" cy="718" rx="32" ry="18.5" transform="rotate(-49 569.5 718)"/>
     <ellipse cx="627" cy="632" rx="32" ry="18.5" transform="rotate(-49 627 632)"/>

@@ -1,8 +1,8 @@
 'use strict';
 /**
- * Hauptprozess: Fenster (mit Windows-11-Acrylic = echtes Milchglas), Dateisystem, Zwischenablage.
- * Die Oberfläche (renderer/) hat aus Sicherheitsgründen KEINEN direkten Zugriff auf Node –
- * sie spricht nur über die kleine API aus preload.js mit diesem Prozess.
+ * Main process: window (with Windows 11 acrylic = real frosted glass), file system, clipboard.
+ * For security the UI (renderer/) has NO direct access to Node –
+ * it only talks to this process through the small API in preload.js.
  */
 const { app, BrowserWindow, ipcMain, clipboard, dialog, shell, nativeTheme } = require('electron');
 const path = require('node:path');
@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const packs = require('./core/packs');
 const { setupUpdater } = require('./updater');
 
-// ------------------------------------------------------------ Einstellungen
+// ------------------------------------------------------------ Settings
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 const cacheFile = () => path.join(app.getPath('userData'), 'scan-cache.json');
 
@@ -18,18 +18,18 @@ const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 };
 const writeJson = (file, data) => {
-  try { fs.writeFileSync(file, JSON.stringify(data)); } catch { /* egal */ }
+  try { fs.writeFileSync(file, JSON.stringify(data)); } catch { /* ignore */ }
 };
 
 let settings;
 const defaults = () => ({
   folder: packs.defaultResourcepacksDir(),
   includeSubfolders: true,
-  resolutions: [], // leer = alle Auflösungen; sonst z.B. ["16", "32"]
-  hideOverlays: true, // Overlays (nur Wolle/Schwert/Sounds ...) standardmässig ausblenden
+  resolutions: [], // empty = all resolutions; otherwise e.g. ["16", "32"]
+  hideOverlays: true, // hide overlays (only wool/sword/sounds ...) by default
 });
 
-// ------------------------------------------------------------------- Zustand
+// --------------------------------------------------------------------- State
 let state = { folder: null, packs: [], byId: new Map(), picker: null };
 const iconCache = new Map();
 
@@ -44,7 +44,7 @@ async function runScan() {
     byId: new Map(result.packs.map((p) => [p.id, p])),
     picker: new packs.RandomPicker(valid),
   };
-  const strip = ({ path: _p, ...rest }) => rest; // Pfade bleiben im Hauptprozess
+  const strip = ({ path: _p, ...rest }) => rest; // file paths stay in the main process
   return {
     folder: result.folder,
     valid: valid.map(strip),
@@ -57,7 +57,7 @@ async function runScan() {
 function registerIpc(win) {
   ipcMain.handle('settings:get', () => settings);
   ipcMain.handle('settings:set', (_e, patch) => {
-    // Nur bekannte Einstellungen übernehmen
+    // Only accept known settings
     const allowed = Object.fromEntries(Object.entries(patch ?? {}).filter(([k]) => k in defaults() && k !== 'folder'));
     settings = { ...settings, ...allowed };
     writeJson(settingsFile(), settings);
@@ -94,7 +94,7 @@ function registerIpc(win) {
   });
   ipcMain.handle('folder:choose', async () => {
     const res = await dialog.showOpenDialog(win, {
-      title: 'Resourcepack-Ordner wählen', defaultPath: settings.folder, properties: ['openDirectory'],
+      title: 'Choose resource pack folder', defaultPath: settings.folder, properties: ['openDirectory'],
     });
     if (res.canceled || !res.filePaths[0]) return null;
     settings = { ...settings, folder: res.filePaths[0] };
@@ -107,7 +107,7 @@ function registerIpc(win) {
   ipcMain.on('window:close', () => win.close());
 }
 
-// ------------------------------------------------------------------- Fenster
+// -------------------------------------------------------------------- Window
 function createWindow() {
   nativeTheme.themeSource = 'dark';
   const win = new BrowserWindow({
@@ -118,9 +118,9 @@ function createWindow() {
     title: 'MC Pack Picker',
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     show: false,
-    titleBarStyle: 'hidden',          // eigene Glas-Titelleiste statt der grauen Windows-Leiste
-    backgroundColor: '#00000000',     // durchsichtig, damit das Acrylic durchscheint
-    backgroundMaterial: 'acrylic',    // Windows 11: echter Milchglas-Effekt
+    titleBarStyle: 'hidden',          // own glass title bar instead of the gray Windows one
+    backgroundColor: '#00000000',     // transparent so the acrylic shows through
+    backgroundMaterial: 'acrylic',    // Windows 11: real frosted-glass effect
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -135,13 +135,13 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
   win.on('maximize', () => win.webContents.send('window:state', { maximized: true }));
   win.on('unmaximize', () => win.webContents.send('window:state', { maximized: false }));
-  // Links nie im App-Fenster öffnen
+  // Never open links inside the app window
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
 
-// Damit Windows Taskleisten-Icon und Benachrichtigungen der App zuordnet
+// So Windows associates the taskbar icon and notifications with the app
 app.setAppUserModelId('com.mcpackpicker.app');
-// Nur ein Fenster: zweiter Start holt das bestehende nach vorne
+// Single window: a second launch brings the existing one to the front
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => {
   const win = BrowserWindow.getAllWindows()[0];

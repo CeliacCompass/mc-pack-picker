@@ -1,15 +1,15 @@
 'use strict';
 /**
- * Updates über GitHub Releases.
+ * Updates via GitHub Releases.
  *
- * - Installierte Version (Setup.exe): electron-updater sucht beim Start + alle 4 Stunden
- *   nach einem neuen Release, lädt es im Hintergrund und installiert es beim Neustart.
- *   -> Du veröffentlichst ein Release, alle Nutzer bekommen es automatisch.
- * - Portable Version: kann sich nicht selbst ersetzen. Sie fragt die GitHub-API und
- *   zeigt nur "Update verfügbar" mit Link zur Download-Seite.
+ * - Installed version (Setup.exe): electron-updater checks for a new release on start and
+ *   every 4 hours, downloads it in the background and installs it on restart.
+ *   -> You publish a release, every user gets it automatically.
+ * - Portable version: can't replace itself. It asks the GitHub API and only shows
+ *   "Update available" with a link to the download page.
  *
- * Für ein Release müssen hochgeladen werden: Setup-EXE, .blockmap und latest.yml
- * (macht electron-builder in dist/ automatisch).
+ * A release must include: the Setup EXE, its .blockmap and latest.yml
+ * (electron-builder creates them in dist/ automatically).
  */
 const { app, ipcMain, shell, net } = require('electron');
 const version = require('./core/version');
@@ -28,9 +28,9 @@ function setupUpdater(win) {
     if (!win.isDestroyed()) win.webContents.send('update:status', status);
   };
 
-  // Im Entwicklungsmodus (npm start) nicht automatisch prüfen – ausser zum Testen erzwungen
+  // Don't check automatically in dev mode (npm start) – unless forced for testing
   const enabled = app.isPackaged || process.env.MCPP_FORCE_UPDATES === '1';
-  let check = async () => send({ state: 'disabled', message: 'Updates nur in der installierten App' });
+  let check = async () => send({ state: 'disabled', message: 'Updates only work in the installed app' });
 
   if (enabled && isPortable()) {
     check = async () => {
@@ -39,7 +39,7 @@ function setupUpdater(win) {
         const res = await net.fetch(`https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=15`, {
           headers: { Accept: 'application/vnd.github+json' },
         });
-        if (!res.ok) throw new Error(`GitHub antwortet mit ${res.status}`);
+        if (!res.ok) throw new Error(`GitHub responded with ${res.status}`);
         const current = app.getVersion();
         const allowPre = version.isPrerelease(current);
         const newest = (await res.json())
@@ -58,7 +58,7 @@ function setupUpdater(win) {
   } else if (enabled) {
     const { autoUpdater } = require('electron-updater');
     autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true; // auch ohne Klick: beim nächsten Schliessen installieren
+    autoUpdater.autoInstallOnAppQuit = true; // even without a click: install on next quit
     autoUpdater.allowPrerelease = version.isPrerelease(app.getVersion());
     autoUpdater.logger = null;
     autoUpdater.on('checking-for-update', () => send({ state: 'checking' }));
@@ -68,7 +68,7 @@ function setupUpdater(win) {
       send({ state: 'downloading', version: status.version, percent: Math.round(p.percent) }));
     autoUpdater.on('update-downloaded', (i) => send({ state: 'ready', version: i.version }));
     autoUpdater.on('error', (err) => send({ state: 'error', message: String(err?.message ?? err).split('\n')[0] }));
-    check = () => autoUpdater.checkForUpdates().catch(() => { /* über 'error' gemeldet */ });
+    check = () => autoUpdater.checkForUpdates().catch(() => { /* reported via 'error' */ });
     ipcMain.handle('update:install', () => autoUpdater.quitAndInstall(false, true));
   }
 

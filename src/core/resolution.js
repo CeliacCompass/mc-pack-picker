@@ -1,15 +1,15 @@
 'use strict';
 /**
- * Auflösung eines Packs erkennen (16x, 32x, ...).
+ * Detect a pack's resolution (16x, 32x, ...).
  *
- * PvP-Packs sind Mischungen (z.B. 16x-Wolle, 128x-Schwert). In der Szene meint die
- * Angabe im Namen ("Celeste 128x") fast immer das SCHWERT – bei deinen Packs stimmt
- * Schwert-Breite und Name in 159 von 172 Fällen überein. Darum:
+ * PvP packs are mixes (e.g. 16x wool, 128x sword). In the community the number in the
+ * name ("Celeste 128x") almost always refers to the SWORD – in a real collection of
+ * 172 packs, sword width and name matched in 159 cases. Therefore:
  *
- * 1. Angabe im Namen ("[32x]", "x16") – so hat der Ersteller es gelabelt
- * 2. Sonst: echte Pixelbreite des Diamant-/Eisenschwerts (dann Bogen, Perle)
- * 3. Sonst: bekannte Block-Texturen (Wolle, Stein, Glas ...)
- * 4. Sonst: irgendeine Block-/Item-Textur
+ * 1. Number in the name ("[32x]", "x16") – that's how the creator labeled it
+ * 2. Otherwise: actual pixel width of the diamond/iron sword (then bow, pearl)
+ * 3. Otherwise: well-known block textures (wool, stone, glass ...)
+ * 4. Otherwise: any block/item texture
  */
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -35,7 +35,7 @@ const ITEM_CANDIDATES = [
 const ANY_BLOCK = /^assets\/minecraft\/textures\/blocks?\/[^/]+\.png$/;
 const ANY_ITEM = /^assets\/minecraft\/textures\/items?\/[^/]+\.png$/;
 
-/** Breite aus dem PNG-Kopf lesen (Bytes 16–19), ohne das Bild zu dekodieren. */
+/** Read the width from the PNG header (bytes 16–19) without decoding the image. */
 function pngWidth(buf) {
   if (!buf || buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
   const w = buf.readUInt32BE(16);
@@ -43,7 +43,7 @@ function pngWidth(buf) {
 }
 
 const KNOWN = [4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
-/** Aus dem Namen: "16x", "[32x]", "8X8", "x64", "fl64x" – aber nicht "v4 X 1.14". */
+/** From the name: "16x", "[32x]", "8X8", "x64", "fl64x" – but not "v4 X 1.14". */
 function fromName(name) {
   const m = String(name).match(/(?:^|[^\d.])(\d{1,4})x(?![a-z])|(?:^|[^a-z\d])x(\d{1,4})(?![\d.])/i);
   const n = m ? Number(m[1] ?? m[2]) : NaN;
@@ -51,8 +51,8 @@ function fromName(name) {
 }
 
 /**
- * @param src {names: string[] (klein, mit /), read(name) -> Buffer|null}
- * @returns {Promise<{resolution: number|null, resolutionSource: 'textur'|'name'|null}>}
+ * @param src {names: string[] (lowercase, with /), read(name) -> Buffer|null}
+ * @returns {Promise<{resolution: number|null, resolutionSource: 'texture'|'name'|null}>}
  */
 async function detect(src, plainName) {
   const named = fromName(plainName);
@@ -62,7 +62,7 @@ async function detect(src, plainName) {
     for (const n of list) {
       if (!names.has(n)) continue;
       const w = pngWidth(await src.read(n));
-      if (w >= 8) return w; // 1–4 px = absichtlich leere FPS-Textur, sagt nichts aus
+      if (w >= 8) return w; // 1–4 px = intentionally empty FPS texture, means nothing
     }
     return null;
   };
@@ -70,16 +70,16 @@ async function detect(src, plainName) {
 
   const w = (await tryList(ITEM_CANDIDATES)) ?? (await tryList(BLOCK_CANDIDATES))
     ?? (await tryList(anyOf(ANY_ITEM))) ?? (await tryList(anyOf(ANY_BLOCK)));
-  return w ? { resolution: w, resolutionSource: 'textur' } : { resolution: null, resolutionSource: null };
+  return w ? { resolution: w, resolutionSource: 'texture' } : { resolution: null, resolutionSource: null };
 }
 
-/** Gleiche Schnittstelle wie withZip, aber für entpackte Ordner-Packs (ohne alles rekursiv zu lesen). */
+/** Same interface as withZip, but for unpacked folder packs (without reading everything recursively). */
 async function folderSource(dir) {
   const names = [];
   for (const sub of ['blocks', 'block', 'items', 'item']) {
     try {
       for (const f of await fs.readdir(path.join(dir, T, sub))) names.push(`${T}${sub}/${f.toLowerCase()}`);
-    } catch { /* Ordner fehlt */ }
+    } catch { /* folder missing */ }
   }
   return {
     names,

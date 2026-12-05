@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="build/icon.png" width="128" alt="MC Pack Picker Logo">
+  <img src="build/icon.png" width="128" alt="MC Pack Picker logo">
 </p>
 
 <h1 align="center">MC Pack Picker</h1>
 
 <p align="center">
-  Würfelt ein <b>zufälliges Minecraft-Resourcepack</b> aus deinem Ordner – im Liquid-Glass-Design.<br>
-  Gemacht für PvP-Spieler mit zu vielen Packs. 🎲
+  Rolls a <b>random Minecraft resource pack</b> from your folder – in a liquid glass design.<br>
+  Made for PvP players with way too many packs. 🎲
 </p>
 
 <p align="center">
@@ -14,100 +14,101 @@
 </p>
 
 > [!NOTE]
-> **Beta:** Die App funktioniert, ist aber noch jung. Fehler oder Ideen gerne als
-> [Issue](https://github.com/CeliacCompass/mc-pack-picker/issues) melden.
+> **Beta:** The app works, but it's still young. Please report bugs or ideas as an
+> [issue](https://github.com/CeliacCompass/mc-pack-picker/issues).
 
 ![Screenshot](docs/screenshot.png)
 
-## Was sie macht
+## What it does
 
-Dein `resourcepacks`-Ordner ist die "Datenbank" – kein Import, keine Kopien.
-Neues Pack rein → `F5` → es ist dabei. Funktioniert mit jedem Client, der den normalen
-Minecraft-Ordner nutzt (`%APPDATA%\.minecraft\resourcepacks`), z.B. **Badlion Client 1.8.9**.
+Your `resourcepacks` folder is the "database" – no importing, no copies.
+Drop in a new pack → press `F5` → it's included. Works with any client that uses the regular
+Minecraft folder (`%APPDATA%\.minecraft\resourcepacks`), e.g. **Badlion Client 1.8.9**.
 
-1. **Würfeln** – Button oder `Leertaste`
-2. Auf das **Namensfeld** klicken → Name ist kopiert (oder `Strg`+`C`)
-3. Im Client im Resourcepack-Menü in die Suche klicken → `Strg`+`V`
+1. **Roll** – button or `Space`
+2. Click the **name field** → the name is copied (or `Ctrl`+`C`)
+3. In your client, open the resource pack menu, click the search box → `Ctrl`+`V`
 
-## Funktionen
+## Features
 
-- 🎲 **Zufall ohne Wiederholung** – die letzten ~20 Packs werden nicht direkt nochmal gewählt
-- 🎨 **Farbige Namen wie im Spiel** – `§`-Farbcodes, fett, kursiv, animiertes `§k` + `pack.png`-Icon
-- 📐 **Auflösungs-Filter** – z.B. nur 16x und 32x würfeln. Erkannt über den Namen („[32x]“),
-  sonst über die echte Pixelbreite des Schwerts im Pack (bei PvP-Packs meint die Angabe fast
-  immer das Schwert), sonst über Block-Texturen
-- 🧩 **Overlays standardmässig ausgeblendet** – Wolle-, Schwert-, Himmel- und Sound-Packs werden
-  erkannt („Overlay“ im Namen oder weniger als 30 Texturen) und nicht gewürfelt. Abschaltbar.
-- 📁 **Unterordner** zählen mit; gleiche Packs in mehreren Ordnern nur einmal
-- 🔎 **Suche** über alle Packs (`Strg`+`F`), Kopier-Button pro Zeile
-- ⚠️ **Kaputte Einträge** (`.rar`, Zip mit verschachteltem Ordner …) werden erkannt und erklärt
-- ⚡ **Schnell** – eigener Zip-Leser liest nur das Inhaltsverzeichnis: 500+ Packs in ~1 s, danach Cache
+- 🎲 **Random without repeats** – the last ~20 packs won't be picked again right away
+- 🎨 **Colored names like in-game** – `§` color codes, bold, italic, animated `§k` + `pack.png` icon
+- 📐 **Resolution filter** – e.g. only roll 16x and 32x. Detected from the name (“[32x]”),
+  otherwise from the actual pixel width of the sword in the pack (for PvP packs the label almost
+  always refers to the sword), otherwise from block textures
+- 🧩 **Overlays hidden by default** – wool, sword, sky and sound packs are detected
+  (“Overlay” in the name or fewer than 30 textures) and not rolled. Can be turned off.
+- 📁 **Subfolders** are included; the same pack in several folders only counts once
+- 🔎 **Search** across all packs (`Ctrl`+`F`), copy button on every row
+- ⚠️ **Broken entries** (`.rar`, zip with a nested folder …) are detected and explained
+- ⚡ **Fast** – a custom zip reader only reads the table of contents: 500+ packs in ~1 s, cached after that
+- 🔄 **Automatic updates** via GitHub Releases
 
-## Installieren
+## Install
 
-Unter [Releases](https://github.com/CeliacCompass/mc-pack-picker/releases) gibt es zwei Varianten:
+[Releases](https://github.com/CeliacCompass/mc-pack-picker/releases) has two versions:
 
-| Datei | Wofür |
+| File | Use it for |
 |---|---|
-| `MC-Pack-Picker-Setup-….exe` | **Empfohlen.** Installer mit Startmenü- & Desktop-Verknüpfung. **Aktualisiert sich automatisch** – neue Versionen werden im Hintergrund geladen und beim Neustart installiert |
-| `MC-Pack-Picker-Portable-….exe` | Ohne Installation starten. Kann sich nicht selbst ersetzen – zeigt nur einen Hinweis, wenn es eine neue Version gibt |
+| `MC-Pack-Picker-Setup-….exe` | **Recommended.** Installer with Start menu & desktop shortcuts. **Updates itself automatically** – new versions are downloaded in the background and installed on restart |
+| `MC-Pack-Picker-Portable-….exe` | Run without installing. Can't replace itself – only shows a notice when a new version is available |
 
 > [!WARNING]
-> Die EXEs sind **nicht signiert**. Windows SmartScreen warnt deshalb beim ersten Start:
-> „Weitere Informationen“ → „Trotzdem ausführen“. Wer dem nicht traut, kann die App
-> auch aus dem Quellcode starten (siehe unten).
+> The EXEs are **not code-signed**, so Windows SmartScreen warns on first launch:
+> “More info” → “Run anyway”. If you don't trust that, you can run the app
+> from source instead (see below).
 
-Nur Windows 10/11 (64 Bit). Der Glas-Effekt braucht Windows 11.
+Windows 10/11 (64-bit) only. The glass effect needs Windows 11.
 
-## Aus dem Quellcode
+## Run from source
 
-Benötigt [Node.js](https://nodejs.org) 20+.
+Requires [Node.js](https://nodejs.org) 20+.
 
 ```powershell
 git clone https://github.com/CeliacCompass/mc-pack-picker.git
 cd mc-pack-picker
 npm install
-npm start        # App starten
-npm test         # Tests
-npm run icons    # Logo neu rendern aus build/icon.svg
-npm run dist     # EXEs bauen -> dist/
+npm start        # start the app
+npm test         # run tests
+npm run icons    # re-render the logo from build/icon.svg
+npm run dist     # build the EXEs -> dist/
 ```
 
-## Neue Version veröffentlichen
+## Publishing a new version
 
-Installierte Apps holen sich neue Releases automatisch (beim Start und alle 4 Stunden).
-Dafür müssen beim Release **Setup-EXE, `.blockmap` und `latest.yml`** hochgeladen werden:
+Installed apps pick up new releases automatically (on start and every 4 hours).
+For that, every release must include the **Setup EXE, its `.blockmap` and `latest.yml`**:
 
 ```powershell
-npm version 1.1.0-beta.2 --no-git-tag-version   # Versionsnummer erhöhen
+npm version 1.1.0-beta.3 --no-git-tag-version   # bump the version
 npm test
-npm run dist                                      # baut dist/ inkl. latest.yml
-git commit -am "Version 1.1.0-beta.2"; git push
-gh release create v1.1.0-beta.2 --prerelease --title "v1.1.0-beta.2" --notes "Was ist neu …" `
-  dist/MC-Pack-Picker-Setup-1.1.0-beta.2.exe dist/MC-Pack-Picker-Setup-1.1.0-beta.2.exe.blockmap `
-  dist/latest.yml dist/MC-Pack-Picker-Portable-1.1.0-beta.2.exe
+npm run dist                                      # builds dist/ incl. latest.yml
+git commit -am "Version 1.1.0-beta.3"; git push
+gh release create v1.1.0-beta.3 --prerelease --title "v1.1.0-beta.3" --notes "What's new …" `
+  dist/MC-Pack-Picker-Setup-1.1.0-beta.3.exe dist/MC-Pack-Picker-Setup-1.1.0-beta.3.exe.blockmap `
+  dist/latest.yml dist/MC-Pack-Picker-Portable-1.1.0-beta.3.exe
 ```
 
-Beta-Versionen (`-beta.N`) bekommen auch Beta-Updates; ab einer stabilen Version (z.B. `1.2.0`)
-nur noch stabile Releases.
+Beta versions (`-beta.N`) also receive beta updates; from a stable version (e.g. `1.2.0`)
+on, only stable releases.
 
-## Aufbau
+## Project structure
 
-| Datei | Aufgabe |
+| File | Purpose |
 |---|---|
-| `src/main.js` | Hauptprozess: Glas-Fenster, Einstellungen, Dateizugriff, Zwischenablage |
-| `src/updater.js` | Automatische Updates über GitHub Releases |
-| `src/preload.js` | Sichere Brücke: einzige Funktionen, die die Oberfläche aufrufen darf |
-| `src/core/packs.js` | Ordner scannen, Packs prüfen, Overlays, Details, Zufallsauswahl |
-| `src/core/resolution.js` | Auflösung erkennen (Name → Schwert → Blöcke) |
-| `src/core/zip.js` | Schneller Zip-Leser (mit yauzl als Rückfall) |
-| `src/core/colors.js` | `§`-Codes → farbige Segmente |
-| `src/renderer/` | Oberfläche: `index.html`, `styles.css` (Glas-Design), `app.js` |
+| `src/main.js` | Main process: glass window, settings, file access, clipboard |
+| `src/updater.js` | Automatic updates via GitHub Releases |
+| `src/preload.js` | Secure bridge: the only functions the UI is allowed to call |
+| `src/core/packs.js` | Scan the folder, validate packs, overlays, details, random pick |
+| `src/core/resolution.js` | Detect the resolution (name → sword → blocks) |
+| `src/core/zip.js` | Fast zip reader (with yauzl as a fallback) |
+| `src/core/colors.js` | `§` codes → colored segments |
+| `src/renderer/` | UI: `index.html`, `styles.css` (glass design), `app.js` |
 | `tests/` | `npm test` |
 
-Einstellungen & Cache liegen in `%APPDATA%\MC Pack Picker\`.
-Die App liest deine Packs nur – sie verändert, verschiebt oder löscht nichts.
+Settings & cache are stored in `%APPDATA%\MC Pack Picker\`.
+The app only reads your packs – it never changes, moves or deletes anything.
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Nicht offiziell mit Mojang, Microsoft oder Badlion verbunden.
+[MIT](LICENSE). Not affiliated with Mojang, Microsoft or Badlion.

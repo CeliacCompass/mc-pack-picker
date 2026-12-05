@@ -1,5 +1,5 @@
 'use strict';
-// Die einzige Brücke zwischen Oberfläche und Hauptprozess – nur diese Funktionen sind erlaubt.
+// The only bridge between the UI and the main process – only these functions are allowed.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {

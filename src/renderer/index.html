@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
@@ -8,38 +8,38 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Farbiges Umgebungslicht hinter dem Glas, nimmt die Farbe des gewählten Packs an -->
+  <!-- Colored ambient light behind the glass, takes on the color of the selected pack -->
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <!-- Titelleiste (ziehbar) -->
+  <!-- Title bar (draggable) -->
   <header class="titlebar glass">
     <div class="traffic">
-      <button class="light close" data-win="close" aria-label="Schliessen"><svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4"/></svg></button>
-      <button class="light min" data-win="minimize" aria-label="Minimieren"><svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg></button>
-      <button class="light max" data-win="toggleMaximize" aria-label="Maximieren"><svg viewBox="0 0 12 12"><path class="fill" d="M3.6 3.6h3.1L3.6 6.7z M8.4 8.4H5.3l3.1-3.1z"/></svg></button>
+      <button class="light close" data-win="close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4"/></svg></button>
+      <button class="light min" data-win="minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg></button>
+      <button class="light max" data-win="toggleMaximize" aria-label="Maximize"><svg viewBox="0 0 12 12"><path class="fill" d="M3.6 3.6h3.1L3.6 6.7z M8.4 8.4H5.3l3.1-3.1z"/></svg></button>
     </div>
     <div class="title">
       <img class="logo" src="logo.svg" alt="">
       <span>MC Pack Picker</span>
     </div>
-    <button class="folder-chip" id="folderChip" title="Ordner im Explorer öffnen">
+    <button class="folder-chip" id="folderChip" title="Open folder in Explorer">
       <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span id="folderText">…</span>
     </button>
     <div class="tools">
       <button class="update-pill" id="updatePill" hidden></button>
-      <button class="filter-pill" id="filterPill" hidden title="Auflösungs-Filter bearbeiten"></button>
-      <button class="icon-btn" id="reload" title="Neu laden (F5)">
+      <button class="filter-pill" id="filterPill" hidden title="Edit resolution filter"></button>
+      <button class="icon-btn" id="reload" title="Reload (F5)">
         <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
       </button>
-      <button class="icon-btn" id="openSettings" title="Einstellungen (Strg+,)">
+      <button class="icon-btn" id="openSettings" title="Settings (Ctrl+,)">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
     </div>
   </header>
 
   <main>
-    <!-- Ausgewähltes Pack -->
+    <!-- Selected pack -->
     <section class="hero glass" id="hero">
       <div class="hero-inner" id="heroInner">
         <div class="icon-wrap" id="iconWrap"><img id="icon" alt=""></div>
@@ -47,74 +47,74 @@
         <p class="desc mc" id="desc"></p>
         <div class="chips" id="chips"></div>
 
-        <button class="copy-field" id="copyField" title="Klicken zum Kopieren – dann in Badlion bei der Suche einfügen">
+        <button class="copy-field" id="copyField" title="Click to copy – then paste it into the pack search in Badlion">
           <span class="copy-text" id="copyText">—</span>
           <span class="copy-action" id="copyAction">
             <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
-            <span>Kopieren</span>
+            <span>Copy</span>
           </span>
         </button>
       </div>
 
       <div class="actions">
         <button class="roll" id="roll">
-          <span class="dice">🎲</span><span>Zufälliges Pack</span>
+          <span class="dice">🎲</span><span>Random Pack</span>
         </button>
-        <button class="glass-btn" id="reveal" title="Im Explorer zeigen">
+        <button class="glass-btn" id="reveal" title="Show in Explorer">
           <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         </button>
       </div>
-      <div class="hint"><kbd>Leertaste</kbd> würfeln · <kbd>Strg</kbd>+<kbd>C</kbd> Name kopieren</div>
+      <div class="hint"><kbd>Space</kbd> roll · <kbd>Ctrl</kbd>+<kbd>C</kbd> copy name</div>
     </section>
 
-    <!-- Alle Packs ("die Datenbank") -->
+    <!-- All packs ("the database") -->
     <aside class="side glass">
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="Packs durchsuchen" spellcheck="false">
+        <input id="search" type="search" placeholder="Search packs" spellcheck="false">
       </div>
-      <div class="count" id="count">Lade Packs …</div>
+      <div class="count" id="count">Loading packs …</div>
       <ul class="list" id="list"></ul>
       <button class="warn" id="warn" hidden></button>
     </aside>
   </main>
 
-  <!-- Ignorierte Einträge -->
+  <!-- Generic list panel (ignored entries, detected overlays) -->
   <div class="sheet-backdrop" id="sheet" hidden>
     <div class="sheet glass">
       <div class="sheet-head">
         <h2 id="sheetTitle"></h2>
-        <button class="icon-btn" id="sheetClose" title="Schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="icon-btn" id="sheetClose" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <p class="sheet-sub" id="sheetSub"></p>
       <ul class="sheet-list" id="sheetList"></ul>
     </div>
   </div>
 
-  <!-- Einstellungen -->
+  <!-- Settings -->
   <div class="sheet-backdrop" id="settings" hidden>
     <div class="sheet settings glass">
       <div class="sheet-head">
-        <h2>Einstellungen</h2>
-        <button class="icon-btn" id="settingsClose" title="Schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <h2>Settings</h2>
+        <button class="icon-btn" id="settingsClose" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
 
       <section class="group">
         <div class="group-head">
-          <h3>Pack-Auflösung</h3>
+          <h3>Pack Resolution</h3>
           <span class="group-meta" id="resSummary"></span>
         </div>
-        <p class="group-sub">Nur Packs mit diesen Auflösungen werden gewürfelt und in der Liste gezeigt.</p>
+        <p class="group-sub">Only packs with these resolutions are rolled and shown in the list.</p>
         <div class="res-grid" id="resGrid"></div>
-        <p class="group-note">Erkannt wird die Auflösung über den Namen („[32x]“) – sonst über die echte Pixelbreite des Schwerts im Pack.</p>
+        <p class="group-note">The resolution is taken from the name (“[32x]”) – otherwise from the actual pixel width of the sword in the pack.</p>
       </section>
 
       <section class="group">
         <div class="group-head"><h3>Overlays</h3></div>
         <label class="row switch-row">
           <div class="row-main">
-            <div class="row-title">Overlays ausblenden</div>
-            <div class="row-sub" id="overlaySub">Zusatz-Packs wie Wolle, Schwerter, Himmel oder Sounds nicht würfeln</div>
+            <div class="row-title">Hide overlays</div>
+            <div class="row-sub" id="overlaySub">Don't roll add-on packs like wool, swords, sky or sounds</div>
           </div>
           <span class="switch">
             <input type="checkbox" id="overlayToggle">
@@ -123,9 +123,9 @@
         </label>
         <div class="row">
           <div class="row-main">
-            <div class="row-sub">Als Overlay gilt: „Overlay“ im Namen oder weniger als 30 Texturen.</div>
+            <div class="row-sub">A pack counts as an overlay if its name contains “Overlay” or it has fewer than 30 textures.</div>
           </div>
-          <button class="pill-btn" id="showOverlays">Erkannte anzeigen</button>
+          <button class="pill-btn" id="showOverlays">Show detected</button>
         </div>
       </section>
 
@@ -133,26 +133,26 @@
         <div class="group-head"><h3>Updates</h3><span class="group-meta" id="appVersion"></span></div>
         <div class="row">
           <div class="row-main">
-            <div class="row-title" id="updateTitle">Automatische Updates</div>
-            <div class="row-sub" id="updateSub">Neue Versionen werden von GitHub geladen.</div>
+            <div class="row-title" id="updateTitle">Automatic updates</div>
+            <div class="row-sub" id="updateSub">New versions are downloaded from GitHub.</div>
           </div>
-          <button class="pill-btn" id="updateAction">Nach Updates suchen</button>
+          <button class="pill-btn" id="updateAction">Check for updates</button>
         </div>
       </section>
 
       <section class="group">
-        <div class="group-head"><h3>Ordner</h3></div>
+        <div class="group-head"><h3>Folder</h3></div>
         <div class="row">
           <div class="row-main">
-            <div class="row-title">Resourcepack-Ordner</div>
+            <div class="row-title">Resource pack folder</div>
             <div class="row-sub path" id="settingsFolder"></div>
           </div>
-          <button class="pill-btn" id="chooseFolder">Ändern …</button>
+          <button class="pill-btn" id="chooseFolder">Change …</button>
         </div>
         <label class="row switch-row">
           <div class="row-main">
-            <div class="row-title">Unterordner einbeziehen</div>
-            <div class="row-sub">Packs in Sammel-Ordnern (z.B. „rbw“, „lelitz“) mitzählen</div>
+            <div class="row-title">Include subfolders</div>
+            <div class="row-sub">Also count packs inside collection folders (e.g. “PvP”, “Old packs”)</div>
           </div>
           <span class="switch">
             <input type="checkbox" id="subToggle">

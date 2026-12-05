@@ -1,8 +1,8 @@
 {
   "name": "mc-pack-picker",
   "productName": "MC Pack Picker",
-  "version": "1.1.0-beta.1",
-  "description": "Wählt ein zufälliges Minecraft-Resourcepack aus deinem Ordner – im Liquid-Glass-Design.",
+  "version": "1.1.0-beta.2",
+  "description": "Rolls a random Minecraft resource pack from your folder – in a liquid glass design.",
   "license": "MIT",
   "author": "RainStain",
   "homepage": "https://github.com/CeliacCompass/mc-pack-picker",
@@ -54,7 +54,11 @@
       "shortcutName": "MC Pack Picker",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "artifactName": "MC-Pack-Picker-Setup-${version}.${ext}"
+      "artifactName": "MC-Pack-Picker-Setup-${version}.${ext}",
+      "installerLanguages": [
+        "en_US"
+      ],
+      "multiLanguageInstaller": false
     },
     "portable": {
       "artifactName": "MC-Pack-Picker-Portable-${version}.${ext}"

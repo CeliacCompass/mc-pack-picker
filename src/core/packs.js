@@ -1,11 +1,11 @@
 'use strict';
 /**
- * Der Resourcepack-Ordner als "Datenbank": Packs finden, prüfen, Details lesen, zufällig wählen.
+ * The resource pack folder as a "database": find packs, validate them, read details, pick at random.
  *
- * Gültig ist
- *   - eine .zip mit "pack.mcmeta" direkt im Hauptverzeichnis, oder
- *   - ein Ordner mit "pack.mcmeta" direkt darin.
- * Ordner ohne pack.mcmeta gelten als Sammel-Ordner und werden durchsucht (Badlion kann das).
+ * Valid is
+ *   - a .zip with "pack.mcmeta" directly in its root, or
+ *   - a folder with "pack.mcmeta" directly inside it.
+ * Folders without pack.mcmeta count as collection folders and are searched (Badlion supports this).
  */
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -14,7 +14,7 @@ const colors = require('./colors');
 const zip = require('./zip');
 const resolution = require('./resolution');
 
-const CACHE_VERSION = 5; // erhöhen, wenn sich die gespeicherten Felder ändern
+const CACHE_VERSION = 6; // bump when the cached fields or texts change
 
 const MCMETA = 'pack.mcmeta';
 const ICON = 'pack.png';
@@ -28,7 +28,7 @@ function defaultResourcepacksDir() {
 
 const idFor = (p) => crypto.createHash('sha1').update(p).digest('hex').slice(0, 16);
 
-/** Anzeigedaten aus dem Dateinamen ableiten. */
+/** Derive display data from the file name. */
 function describeName(fileName, isZip) {
   const raw = isZip ? fileName.replace(/\.zip$/i, '') : fileName;
   const segments = colors.lstripSegments(colors.parse(raw), ' !#_');
@@ -53,20 +53,20 @@ const NO_RES = { resolution: null, resolutionSource: null, pngCount: 0 };
 
 // ----------------------------------------------------------------- Overlays
 /**
- * Overlay = Zusatz-Pack, das man ÜBER ein richtiges Pack legt (nur Wolle, nur Schwert,
- * Blockhit, Himmel, Sounds ...). Bei deinen Packs: komplette Packs haben ≥ ~60 Bilder,
- * Overlays 0–20. Grenze daher bei 30.
+ * Overlay = add-on pack that goes ON TOP of a full pack (only wool, only sword,
+ * blockhit, sky, sounds ...). In real pack collections, full packs have ≥ ~60 images
+ * and overlays 0–20. Hence the threshold of 30.
  */
 const OVERLAY_MAX_PNGS = 30;
 
 function classifyOverlay(plainName, pngCount) {
-  if (/overlay/i.test(plainName)) return { isOverlay: true, overlayReason: 'Name enthält „Overlay“' };
+  if (/overlay/i.test(plainName)) return { isOverlay: true, overlayReason: 'name contains “Overlay”' };
   if (pngCount < OVERLAY_MAX_PNGS) {
     return {
       isOverlay: true,
       overlayReason: pngCount
-        ? `nur ${pngCount} ${pngCount === 1 ? 'Textur' : 'Texturen'}`
-        : 'keine Texturen (z.B. Sounds oder Himmel)',
+        ? `only ${pngCount} ${pngCount === 1 ? 'texture' : 'textures'}`
+        : 'no textures (e.g. sounds or sky)',
     };
   }
   return { isOverlay: false, overlayReason: '' };
@@ -74,7 +74,7 @@ function classifyOverlay(plainName, pngCount) {
 
 const isTexturePng = (n) => n.endsWith('.png') && n !== ICON;
 
-/** Bilder in einem Ordner-Pack zählen – bricht ab, sobald klar ist, dass es kein Overlay ist. */
+/** Count images in a folder pack – stops as soon as it's clear it isn't an overlay. */
 async function countFolderPngs(dir, limit = OVERLAY_MAX_PNGS) {
   let count = 0;
   const queue = [dir];
@@ -90,7 +90,7 @@ async function countFolderPngs(dir, limit = OVERLAY_MAX_PNGS) {
   return count;
 }
 
-/** Zip einmal öffnen: gültig? + Auflösung + Anzahl Bilder. */
+/** Open the zip once: valid? + resolution + number of images. */
 async function analyzeZip(file, plainName) {
   try {
     return await zip.withZip(file, async (src) => {
@@ -102,12 +102,12 @@ async function analyzeZip(file, plainName) {
         };
       }
       const problem = src.names.some((n) => n.endsWith('/' + MCMETA))
-        ? 'pack.mcmeta liegt in einem Unterordner des Zips'
-        : 'keine pack.mcmeta gefunden';
+        ? 'pack.mcmeta is inside a subfolder of the zip'
+        : 'no pack.mcmeta found';
       return { valid: false, problem, ...NO_RES };
     });
   } catch (err) {
-    return { valid: false, problem: `Zip defekt: ${err.message}`, ...NO_RES };
+    return { valid: false, problem: `broken zip: ${err.message}`, ...NO_RES };
   }
 }
 
@@ -115,7 +115,7 @@ async function exists(p) {
   try { await fs.access(p); return true; } catch { return false; }
 }
 
-/** Sammelt Kandidaten (Dateien/Ordner), ohne Zips schon zu öffnen. */
+/** Collect candidates (files/folders) without opening zips yet. */
 async function collect(dir, root, depth, recursive, out) {
   let entries;
   try {
@@ -129,7 +129,7 @@ async function collect(dir, root, depth, recursive, out) {
       const ext = path.extname(e.name).toLowerCase();
       if (ext === '.zip') out.push({ full, isZip: true });
       else if (ext === '.rar' || ext === '.7z')
-        out.push({ full, isZip: true, valid: false, problem: `${ext}-Archive kann Minecraft nicht laden` });
+        out.push({ full, isZip: true, valid: false, problem: `Minecraft can't load ${ext} archives` });
     } else if (e.isDirectory()) {
       if (await exists(path.join(full, MCMETA))) out.push({ full, isZip: false, valid: true, problem: '' });
       else if (recursive && depth < MAX_DEPTH) await collect(full, root, depth + 1, recursive, out);
@@ -138,8 +138,8 @@ async function collect(dir, root, depth, recursive, out) {
 }
 
 /**
- * Scannt den Ordner. `cache` (optional) ist ein Objekt {pfad: {mtime,size,valid,problem}},
- * damit unveränderte Zips beim nächsten Start nicht erneut geöffnet werden.
+ * Scan the folder. `cache` (optional) is an object {path: {mtime,size,valid,problem}},
+ * so unchanged zips aren't opened again on the next start.
  */
 async function scan(folder, { includeSubfolders = true, cache = {} } = {}) {
   const found = [];
@@ -153,12 +153,12 @@ async function scan(folder, { includeSubfolders = true, cache = {} } = {}) {
       const st = await fs.stat(c.full);
       size = c.isZip ? st.size : 0;
       mtime = st.mtimeMs;
-    } catch { /* ignorieren */ }
+    } catch { /* ignore */ }
 
     const names = describeName(path.basename(c.full), c.isZip);
     let info;
     if (c.valid === undefined) {
-      // Zip: aus dem Cache, wenn Datei unverändert – sonst öffnen und analysieren
+      // Zip: from the cache if the file is unchanged – otherwise open and analyze it
       const hit = cache[c.full];
       info = hit && hit.v === CACHE_VERSION && hit.mtime === mtime && hit.size === size
         ? hit
@@ -195,7 +195,7 @@ async function scan(folder, { includeSubfolders = true, cache = {} } = {}) {
     };
   });
 
-  // Duplikate (gleicher Dateiname in mehreren Ordnern) nur einmal – weniger tief verschachtelt gewinnt
+  // Duplicates (same file name in several folders) only once – the less nested one wins
   packs.sort((a, b) => a.subfolder.split('/').filter(Boolean).length - b.subfolder.split('/').filter(Boolean).length);
   const seen = new Set();
   const unique = [];
@@ -206,7 +206,7 @@ async function scan(folder, { includeSubfolders = true, cache = {} } = {}) {
     seen.add(key);
     unique.push(p);
   }
-  unique.sort((a, b) => a.plainName.localeCompare(b.plainName, 'de', { sensitivity: 'base' }));
+  unique.sort((a, b) => a.plainName.localeCompare(b.plainName, 'en', { sensitivity: 'base' }));
   return { folder, packs: unique, duplicates, cache: newCache };
 }
 
@@ -218,7 +218,7 @@ const COLOR_NAME_TO_CODE = {
   light_purple: 'd', yellow: 'e', white: 'f',
 };
 
-/** Beschreibung kann ein String oder eine JSON-Textkomponente sein -> §-String. */
+/** The description can be a string or a JSON text component -> § string. */
 function textComponentToString(comp) {
   if (typeof comp === 'string') return comp;
   if (Array.isArray(comp)) return comp.map(textComponentToString).join('');
@@ -242,7 +242,7 @@ async function readPackFiles(pack, names) {
     if (pack.isZip) return await zip.readFiles(pack.path, names);
     const out = {};
     for (const n of names) {
-      try { out[n] = await fs.readFile(path.join(pack.path, n)); } catch { /* fehlt */ }
+      try { out[n] = await fs.readFile(path.join(pack.path, n)); } catch { /* missing */ }
     }
     return out;
   } catch {
@@ -270,14 +270,14 @@ async function loadDetails(pack) {
       details.description = textComponentToString(meta.description ?? '');
       if (Number.isInteger(meta.pack_format)) details.packFormat = meta.pack_format;
     } catch {
-      details.description = '(pack.mcmeta konnte nicht gelesen werden)';
+      details.description = '(could not read pack.mcmeta)';
     }
   }
   details.descriptionSegments = colors.parse(details.description, colors.COLOR_CODES[7]);
-  return details; // Ordner-Grösse ist teuer -> separat über packSize()
+  return details; // folder size is expensive -> separately via packSize()
 }
 
-/** Grösse in Bytes. Bei Ordnern müssen alle Dateien gezählt werden (kann ~1 s dauern). */
+/** Size in bytes. For folders every file must be counted (can take ~1 s). */
 async function packSize(pack) {
   return pack.isZip ? pack.size : folderSize(pack.path).catch(() => 0);
 }
@@ -287,9 +287,9 @@ async function loadIcon(pack) {
   return files[ICON] ? `data:image/png;base64,${files[ICON].toString('base64')}` : null;
 }
 
-// ---------------------------------------------------------------------- Zufall
+// ---------------------------------------------------------------------- Random
 
-/** Wählt zufällig – aber nicht dasselbe Pack wie in den letzten Runden. */
+/** Picks at random – but not the same pack as in the last rounds. */
 class RandomPicker {
   constructor(packs, random = Math.random) {
     this.packs = [...packs];
@@ -298,7 +298,7 @@ class RandomPicker {
     this.memory = Math.min(20, Math.floor(this.packs.length / 2));
   }
 
-  /** @param filter optional, z.B. nur bestimmte Auflösungen. Gibt null zurück, wenn nichts passt. */
+  /** @param filter optional, e.g. only certain resolutions. Returns null if nothing matches. */
   pick(filter = () => true) {
     const pool = this.packs.filter(filter);
     if (!pool.length) return null;
@@ -311,14 +311,14 @@ class RandomPicker {
   }
 }
 
-/** Schlüssel für den Auflösungs-Filter: "16", "32", ... oder "unknown". */
+/** Key for the resolution filter: "16", "32", ... or "unknown". */
 const resolutionKey = (pack) => (pack.resolution ? String(pack.resolution) : 'unknown');
 
-/** Filter aus den Einstellungen: leere Liste = alle Packs erlaubt. */
+/** Filter from the settings: empty list = all packs allowed. */
 const resolutionFilter = (allowed = []) =>
   (allowed.length ? (pack) => allowed.includes(resolutionKey(pack)) : () => true);
 
-/** Alle Filter aus den Einstellungen kombiniert (Auflösung + Overlays). */
+/** All filters from the settings combined (resolution + overlays). */
 const settingsFilter = ({ resolutions = [], hideOverlays = true } = {}) => {
   const res = resolutionFilter(resolutions);
   return (pack) => res(pack) && !(hideOverlays && pack.isOverlay);

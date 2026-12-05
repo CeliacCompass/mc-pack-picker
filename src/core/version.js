@@ -1,7 +1,7 @@
 'use strict';
 /**
- * Versionen vergleichen (Semver), z.B. "1.1.0-beta.1" < "1.1.0-beta.2" < "1.1.0" < "1.2.0".
- * Wird für die portable Version gebraucht, die selbst auf GitHub nach Updates schaut.
+ * Compare versions (semver), e.g. "1.1.0-beta.1" < "1.1.0-beta.2" < "1.1.0" < "1.2.0".
+ * Used by the portable version, which checks GitHub for updates itself.
  */
 
 function parse(v) {
@@ -10,13 +10,13 @@ function parse(v) {
   return { nums: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ? m[4].split('.') : [] };
 }
 
-/** -1 wenn a < b, 0 wenn gleich, 1 wenn a > b */
+/** -1 if a < b, 0 if equal, 1 if a > b */
 function compare(a, b) {
   const pa = parse(a);
   const pb = parse(b);
   if (!pa || !pb) return 0;
   for (let i = 0; i < 3; i++) if (pa.nums[i] !== pb.nums[i]) return pa.nums[i] < pb.nums[i] ? -1 : 1;
-  // Ohne Vorabversion ist "grösser": 1.1.0 > 1.1.0-beta.5
+  // A version without prerelease tag is "greater": 1.1.0 > 1.1.0-beta.5
   if (!pa.pre.length || !pb.pre.length) return pa.pre.length === pb.pre.length ? 0 : (pa.pre.length ? -1 : 1);
   for (let i = 0; i < Math.max(pa.pre.length, pb.pre.length); i++) {
     const x = pa.pre[i];

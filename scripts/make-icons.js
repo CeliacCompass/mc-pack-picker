@@ -1,8 +1,8 @@
 'use strict';
 /**
- * Erzeugt aus build/icon.svg alle Icon-Dateien:
+ * Generates every icon file from build/icon.svg:
  *   build/icon.png (1024), build/icon.ico (16–256), src/assets/icon.png (256) + logo.svg
- * Aufruf: npm run icons   (nutzt Electron/Chromium als SVG-Renderer)
+ * Usage: npm run icons   (uses Electron/Chromium as the SVG renderer)
  */
 const { app, BrowserWindow, nativeImage } = require('electron');
 const fs = require('node:fs');
@@ -12,19 +12,19 @@ const root = path.join(__dirname, '..');
 const svgPath = path.join(root, 'build', 'icon.svg');
 const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 
-/** ICO-Datei aus PNGs bauen (seit Windows Vista dürfen ICOs PNG-Bilder enthalten). */
+/** Build an ICO file from PNGs (since Windows Vista, ICOs may contain PNG images). */
 function buildIco(pngs) {
   const header = Buffer.alloc(6);
-  header.writeUInt16LE(1, 2);               // Typ: Icon
+  header.writeUInt16LE(1, 2);               // type: icon
   header.writeUInt16LE(pngs.length, 4);
   const dir = Buffer.alloc(16 * pngs.length);
   let offset = 6 + dir.length;
   pngs.forEach(({ size, data }, i) => {
     const o = i * 16;
-    dir.writeUInt8(size >= 256 ? 0 : size, o);     // 0 bedeutet 256
+    dir.writeUInt8(size >= 256 ? 0 : size, o);     // 0 means 256
     dir.writeUInt8(size >= 256 ? 0 : size, o + 1);
-    dir.writeUInt16LE(1, o + 4);                   // Farbebenen
-    dir.writeUInt16LE(32, o + 6);                  // Bit pro Pixel
+    dir.writeUInt16LE(1, o + 4);                   // color planes
+    dir.writeUInt16LE(32, o + 6);                  // bits per pixel
     dir.writeUInt32LE(data.length, o + 8);
     dir.writeUInt32LE(offset, o + 12);
     offset += data.length;
@@ -54,7 +54,7 @@ app.whenReady().then(async () => {
   const big = await render(1024);
   fs.writeFileSync(path.join(root, 'build', 'icon.png'), big.toPNG());
 
-  // Kleine Grössen aus der grossen Version verkleinern = sauberere Kanten
+  // Downscale small sizes from the large version = cleaner edges
   const pngs = ICO_SIZES.map((size) => ({
     size, data: nativeImage.createFromBuffer(big.toPNG()).resize({ width: size, height: size, quality: 'best' }).toPNG(),
   }));
@@ -65,6 +65,6 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(assets, 'icon.png'), pngs.find((p) => p.size === 256).data);
   fs.writeFileSync(path.join(assets, 'icon.ico'), buildIco(pngs));
   fs.copyFileSync(svgPath, path.join(root, 'src', 'renderer', 'logo.svg'));
-  console.log('Icons erstellt:', ICO_SIZES.join(', '), 'px');
+  console.log('Icons created:', ICO_SIZES.join(', '), 'px');
   app.quit();
 });

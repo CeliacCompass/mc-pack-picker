@@ -1,13 +1,13 @@
 'use strict';
 /**
- * Schnelles Lesen von Zip-Dateien – nur das, was wir brauchen.
+ * Fast zip reading – only what we need.
  *
- * Wie ein Zip aufgebaut ist: Am ENDE der Datei steht ein Inhaltsverzeichnis
- * ("Central Directory") mit allen Dateinamen und wo sie liegen. Wir lesen also
- * nur das Ende (ein paar KB) statt der ganzen 50-MB-Datei. Das Verzeichnis lesen
- * wir in EINEM Rutsch – das ist viel schneller als Eintrag für Eintrag.
+ * How a zip works: at the END of the file there is a table of contents
+ * ("central directory") with every file name and where it is stored. So we only
+ * read the end (a few KB) instead of the whole 50 MB file. We read the directory
+ * in ONE go – much faster than entry by entry.
  *
- * Für Spezialfälle (Zip64, kaputte/geschützte Zips) springt yauzl als Rückfall ein.
+ * For special cases (Zip64, broken/encrypted zips) yauzl is used as a fallback.
  */
 const fs = require('node:fs/promises');
 const zlib = require('node:zlib');
@@ -17,7 +17,7 @@ const EOCD_SIG = 0x06054b50;
 const CEN_SIG = 0x02014b50;
 const LOC_SIG = 0x04034b50;
 
-/** Liefert die Einträge des Zips oder null, wenn der schnelle Weg nicht geht. */
+/** Returns the zip's entries, or null if the fast path doesn't work. */
 async function readDirectory(fh) {
   const { size } = await fh.stat();
   const tailLen = Math.min(size, 22 + 0xffff);
@@ -45,7 +45,7 @@ async function readDirectory(fh) {
     const nameLen = cd.readUInt16LE(p + 28);
     const nameBuf = cd.subarray(p + 46, p + 46 + nameLen);
     entries.push({
-      // Manche unter Windows gebaute Zips speichern "assets\minecraft\..." -> vereinheitlichen
+      // Some zips built on Windows store "assets\minecraft\..." -> normalize
       name: nameBuf.toString(flags & 0x800 ? 'utf8' : 'latin1').replace(/\\/g, '/'),
       flags,
       method: cd.readUInt16LE(p + 10),
@@ -58,19 +58,19 @@ async function readDirectory(fh) {
 }
 
 async function extract(fh, entry) {
-  if (entry.flags & 0x1) throw new Error('verschlüsselt');
+  if (entry.flags & 0x1) throw new Error('encrypted');
   const head = Buffer.alloc(30);
   await fh.read(head, 0, 30, entry.offset);
-  if (head.readUInt32LE(0) !== LOC_SIG) throw new Error('Eintrag defekt');
+  if (head.readUInt32LE(0) !== LOC_SIG) throw new Error('broken entry');
   const start = entry.offset + 30 + head.readUInt16LE(26) + head.readUInt16LE(28);
   const data = Buffer.alloc(entry.compressedSize);
   await fh.read(data, 0, data.length, start);
   if (entry.method === 0) return data;
   if (entry.method === 8) return zlib.inflateRawSync(data);
-  throw new Error(`Kompression ${entry.method} nicht unterstützt`);
+  throw new Error(`compression method ${entry.method} not supported`);
 }
 
-// ------------------------------------------------------------ yauzl-Rückfall
+// ------------------------------------------------------------ yauzl fallback
 const yOpen = (file) =>
   new Promise((resolve, reject) =>
     yauzl.open(file, { lazyEntries: true, autoClose: false, strictFileNames: false },
@@ -104,18 +104,18 @@ async function slowReadFiles(file, wanted) {
   return { names, files: out };
 }
 
-// ------------------------------------------------------------ Öffentliche API
+// ------------------------------------------------------------ Public API
 
 /**
- * Öffnet das Zip einmal und gibt `fn` ein kleines Objekt:
- *   { names: [klein geschriebene Pfade], read(name) -> Buffer|null }
- * So können mehrere Dateien gelesen werden, ohne das Zip mehrfach zu öffnen.
+ * Opens the zip once and passes `fn` a small object:
+ *   { names: [lowercase paths], read(name) -> Buffer|null }
+ * This way several files can be read without opening the zip multiple times.
  */
 async function withZip(file, fn) {
   const fh = await fs.open(file, 'r');
   try {
     let entries = null;
-    try { entries = await readDirectory(fh); } catch { /* -> Rückfall */ }
+    try { entries = await readDirectory(fh); } catch { /* -> fallback */ }
     if (entries) {
       const map = new Map();
       for (const e of entries) {
@@ -134,19 +134,19 @@ async function withZip(file, fn) {
   return fn({ names, read: async (name) => (await slowReadFiles(file, [name])).files[name] ?? null });
 }
 
-/** Alle Dateinamen im Zip (klein geschrieben). */
+/** All file names in the zip (lowercase). */
 async function listNames(file) {
   const fh = await fs.open(file, 'r');
   try {
     const entries = await readDirectory(fh);
     if (entries) return entries.map((e) => e.name.toLowerCase());
-  } catch { /* -> Rückfall */ } finally {
+  } catch { /* -> fallback */ } finally {
     await fh.close();
   }
   return (await slowReadFiles(file, [])).names;
 }
 
-/** Liest die gewünschten Dateien (klein geschriebener Pfad im Zip). Fehlende fehlen im Ergebnis. */
+/** Reads the requested files (lowercase path in the zip). Missing ones are left out of the result. */
 async function readFiles(file, wanted) {
   const fh = await fs.open(file, 'r');
   try {
@@ -159,7 +159,7 @@ async function readFiles(file, wanted) {
       }
       return out;
     }
-  } catch { /* -> Rückfall */ } finally {
+  } catch { /* -> fallback */ } finally {
     await fh.close();
   }
   return (await slowReadFiles(file, wanted)).files;
