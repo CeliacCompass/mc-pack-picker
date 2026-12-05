@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- MC Pack Picker: Grasblock als Würfel (Minecraft + Zufall) auf Glas-Kachel -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="0.55" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glowPink" cx="0.85" cy="0.12" r="0.55">
+      <stop offset="0" stop-color="#ff7ad9" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGreen" cx="0.15" cy="0.95" r="0.6">
+      <stop offset="0" stop-color="#55ff9a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#55ff9a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cec62"/>
+      <stop offset="1" stop-color="#5cb833"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a87449"/>
+      <stop offset="1" stop-color="#8a5a35"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#835530"/>
+      <stop offset="1" stop-color="#5f3c21"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1e1040" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1e1040" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tile"><rect x="32" y="32" width="960" height="960" rx="230"/></clipPath>
+  </defs>
+
+  <!-- Glas-Kachel -->
+  <g clip-path="url(#tile)">
+    <rect x="32" y="32" width="960" height="960" fill="url(#bg)"/>
+    <rect x="32" y="32" width="960" height="960" fill="url(#glowPink)"/>
+    <rect x="32" y="32" width="960" height="960" fill="url(#glowGreen)"/>
+    <ellipse cx="512" cy="70" rx="560" ry="330" fill="url(#gloss)" opacity="0.55"/>
+  </g>
+  <rect x="34" y="34" width="956" height="956" rx="228" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="4"/>
+
+  <!-- Schatten -->
+  <ellipse cx="512" cy="860" rx="300" ry="62" fill="url(#shadow)"/>
+
+  <!-- Würfel / Grasblock (isometrisch), etwas vergrössert -->
+  <g transform="translate(512 525) scale(1.14) translate(-512 -525)">
+  <g stroke-linejoin="round">
+    <polygon points="282,393 512,526 512,791 282,658" fill="url(#left)"/>
+    <polygon points="512,526 742,393 742,658 512,791" fill="url(#right)"/>
+    <!-- Gras-Kanten mit "Tropfen" -->
+    <polygon points="282,393 512,526 512,565.8 472.9,543.1 472.9,574.9 436.1,553.7 436.1,521.9 357.9,476.6 357.9,500.5 321.1,479.2 321.1,455.4 282,432.8" fill="#5fb535"/>
+    <polygon points="512,526 742,393 742,432.8 702.9,455.4 702.9,479.2 666.1,500.5 666.1,476.6 587.9,521.9 587.9,553.7 551.1,574.9 551.1,543.1 512,565.8" fill="#4a9a2a"/>
+    <polygon points="512,260 742,393 512,526 282,393" fill="url(#top)"/>
+    <!-- Glas-Kanten -->
+    <polyline points="282,393 512,526 742,393" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="5"/>
+    <line x1="512" y1="526" x2="512" y2="791" stroke="#fff" stroke-opacity="0.25" stroke-width="4"/>
+    <polygon points="512,260 742,393 742,658 512,791 282,658 282,393" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="5"/>
+  </g>
+  <!-- Augen oben: 5 -->
+  <g fill="#fff">
+    <ellipse cx="512" cy="327" rx="37" ry="21"/>
+    <ellipse cx="627" cy="393" rx="37" ry="21"/>
+    <ellipse cx="397" cy="393" rx="37" ry="21"/>
+    <ellipse cx="512" cy="459" rx="37" ry="21"/>
+    <ellipse cx="512" cy="393" rx="37" ry="21"/>
+  </g>
+  <!-- Augen links: 2 -->
+  <g fill="#f6e7d4" fill-opacity="0.95">
+    <ellipse cx="351" cy="565" rx="32" ry="18.5" transform="rotate(49 351 565)"/>
+    <ellipse cx="443" cy="698" rx="32" ry="18.5" transform="rotate(49 443 698)"/>
+  </g>
+  <!-- Augen rechts: 3 -->
+  <g fill="#f6e7d4" fill-opacity="0.85">
+    <ellipse cx="569.5" cy="718" rx="32" ry="18.5" transform="rotate(-49 569.5 718)"/>
+    <ellipse cx="627" cy="632" rx="32" ry="18.5" transform="rotate(-49 627 632)"/>
+    <ellipse cx="684.5" cy="546" rx="32" ry="18.5" transform="rotate(-49 684.5 546)"/>
+  </g>
+  </g>
+</svg>

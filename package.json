@@ -1,0 +1,71 @@
+{
+  "name": "mc-pack-picker",
+  "productName": "MC Pack Picker",
+  "version": "1.1.0-beta.1",
+  "description": "Wählt ein zufälliges Minecraft-Resourcepack aus deinem Ordner – im Liquid-Glass-Design.",
+  "license": "MIT",
+  "author": "RainStain",
+  "homepage": "https://github.com/CeliacCompass/mc-pack-picker",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CeliacCompass/mc-pack-picker.git"
+  },
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "icons": "electron scripts/make-icons.js",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.2.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "com.mcpackpicker.app",
+    "productName": "MC Pack Picker",
+    "copyright": "MC Pack Picker",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MC Pack Picker",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "MC-Pack-Picker-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "MC-Pack-Picker-Portable-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "CeliacCompass",
+        "repo": "mc-pack-picker",
+        "releaseType": "prerelease"
+      }
+    ]
+  }
+}
