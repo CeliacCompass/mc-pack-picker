@@ -10,12 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ Download (Windows)</b></a>
+  <a href="https://github.com/CeliacCompass/mc-pack-picker/releases"><b>⬇ Download (Windows)</b></a>
 </p>
 
 > [!NOTE]
 > **Beta:** Die App funktioniert, ist aber noch jung. Fehler oder Ideen gerne als
-> [Issue](../../issues) melden.
+> [Issue](https://github.com/CeliacCompass/mc-pack-picker/issues) melden.
 
 ![Screenshot](docs/screenshot.png)
 
@@ -45,7 +45,7 @@ Minecraft-Ordner nutzt (`%APPDATA%\.minecraft\resourcepacks`), z.B. **Badlion Cl
 
 ## Installieren
 
-Unter [Releases](../../releases) gibt es zwei Varianten:
+Unter [Releases](https://github.com/CeliacCompass/mc-pack-picker/releases) gibt es zwei Varianten:
 
 | Datei | Wofür |
 |---|---|
